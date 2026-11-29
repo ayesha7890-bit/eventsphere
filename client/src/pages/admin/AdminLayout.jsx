@@ -7,7 +7,8 @@ const links = [
   { to: '/admin/applications', label: 'Applications' },
   { to: '/admin/booths', label: 'Booths' },
   { to: '/admin/schedule', label: 'Schedule' },
-  { to: '/admin/feedback', label: 'Feedback' }
+  { to: '/admin/feedback', label: 'Feedback' },
+  { to: '/admin/support', label: 'Support' }
 ];
 
 export default function AdminLayout() {

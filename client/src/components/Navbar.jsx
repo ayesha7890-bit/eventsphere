@@ -18,7 +18,9 @@ function getLinks(user) {
       ...common,
       { to: '/my-applications', label: 'My Applications' },
       { to: '/messages', label: 'Inquiries' },
-      { to: '/profile', label: 'Profile' }
+      { to: '/profile', label: 'Profile' },
+      { to: '/neighbours', label: 'Neighbours' },
+      { to: '/support', label: 'Support' }
     ];
   }
   // attendee

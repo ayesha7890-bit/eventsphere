@@ -4,6 +4,7 @@ import api from '../api/api';
 
 export default function Messages() {
   const { user } = useAuth();
+  const isExhibitor = user?.role === 'exhibitor';
   const [list, setList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [replyText, setReplyText] = useState({});
@@ -31,11 +32,11 @@ export default function Messages() {
     <div className="dir-page">
       <div className="dir-hero">
         <h1 className="dir-title">
-          {user?.role === 'exhibitor' ? 'Visitor Inquiries' : 'My Inquiries & Replies'}
+          {isExhibitor ? 'Inquiries & Messages' : 'My Inquiries & Replies'}
         </h1>
         <p className="dir-subtitle">
-          {user?.role === 'exhibitor'
-            ? 'Respond to questions from attendees visiting your booth.'
+          {isExhibitor
+            ? 'Questions from attendees and messages with neighbouring exhibitors.'
             : 'Track your inquiries and view responses from exhibitors.'}
         </p>
       </div>
@@ -46,28 +47,33 @@ export default function Messages() {
         <div className="dir-empty">Abhi tak koi message ya inquiry nahi hai.</div>
       ) : (
         <div className="msg-list">
-          {list.map((m) => (
-            <div className="msg-card" key={m._id}>
-              <div className="msg-card-top">
-                <span className="dir-cat">
-                  {user?.role === 'exhibitor'
-                    ? `From: ${m.sender?.name || 'Attendee'} (${m.sender?.email || ''})`
-                    : `To: ${m.exhibitorApp?.companyName || 'Exhibitor'}`}
-                </span>
-                <span className="dir-booth-badge">
-                  {new Date(m.createdAt).toLocaleDateString('en-GB')}
-                </span>
-              </div>
-
-              <h4 className="msg-subject">{m.subject}</h4>
-              <p className="msg-body">{m.message}</p>
-
-              {m.reply ? (
-                <div className="msg-reply-box">
-                  <strong>Exhibitor Reply:</strong> {m.reply}
+          {list.map((m) => {
+            // Exhibitor ke liye: ye message maine bheja hai ya mujhe aaya hai?
+            const sentByMe = String(m.sender?._id || m.sender) === String(user?.id);
+            return (
+              <div className="msg-card" key={m._id}>
+                <div className="msg-card-top">
+                  <span className="dir-cat">
+                    {isExhibitor && !sentByMe
+                      ? `From: ${m.sender?.name || 'User'} (${m.sender?.email || ''})`
+                      : `To: ${m.exhibitorApp?.companyName || 'Exhibitor'}`}
+                  </span>
+                  <span className="dir-booth-badge">
+                    {new Date(m.createdAt).toLocaleDateString('en-GB')}
+                  </span>
                 </div>
-              ) : (
-                user?.role === 'exhibitor' && (
+
+                <h4 className="msg-subject">{m.subject}</h4>
+                <p className="msg-body">{m.message}</p>
+
+                {m.reply ? (
+                  <div className="msg-reply-box">
+                    <strong>
+                      {isExhibitor && !sentByMe ? 'Your reply:' : 'Reply:'}
+                    </strong>{' '}
+                    {m.reply}
+                  </div>
+                ) : isExhibitor && !sentByMe ? (
                   <div className="msg-reply-form">
                     <input
                       type="text"
@@ -79,10 +85,12 @@ export default function Messages() {
                       Reply
                     </button>
                   </div>
-                )
-              )}
-            </div>
-          ))}
+                ) : (
+                  <p className="msg-body" style={{ opacity: 0.7 }}>Waiting for a reply...</p>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
     </div>

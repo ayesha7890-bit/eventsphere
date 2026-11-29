@@ -6,6 +6,8 @@ const Session = require('../models/Session');
 const User = require('../models/user');
 const Feedback = require('../models/Feedback');
 const { protect, allowRoles } = require('../middleware/auth');
+const AttendeeRegistration = require('../models/AttendeeRegistration');
+const Message = require('../models/Message');
 
 const router = express.Router();
 
@@ -285,5 +287,71 @@ router.patch('/feedback/:id/resolve', async (req, res) => {
     res.status(400).json({ message: err.message });
   }
 });
+// ================= ANALYTICS (attendees + session popularity) =================
+router.get('/analytics', async (req, res) => {
+  try {
+    const [expos, sessions, regs, inquiryAgg] = await Promise.all([
+      Expo.find().select('title'),
+      Session.find().select('expo title room startTime'),
+      AttendeeRegistration.find().select('user expo bookmarkedSessions'),
+      Message.aggregate([{ $group: { _id: '$expo', count: { $sum: 1 } } }])
+    ]);
 
+    // Har expo ke liye pehle khali row bana lo
+    const perExpoMap = {};
+    expos.forEach((e) => {
+      perExpoMap[String(e._id)] = { title: e.title, attendees: 0, bookmarks: 0, inquiries: 0 };
+    });
+
+    const uniqueAttendees = new Set();
+    const bookmarkCount = {}; // "expoId||sessionTitle" -> count
+    let totalBookmarks = 0;
+
+    regs.forEach((r) => {
+      uniqueAttendees.add(String(r.user));
+      const row = perExpoMap[String(r.expo)];
+      if (row) {
+        row.attendees += 1;
+        row.bookmarks += r.bookmarkedSessions.length;
+      }
+      r.bookmarkedSessions.forEach((title) => {
+        const key = String(r.expo) + '||' + title;
+        bookmarkCount[key] = (bookmarkCount[key] || 0) + 1;
+        totalBookmarks += 1;
+      });
+    });
+
+    let totalInquiries = 0;
+    inquiryAgg.forEach((i) => {
+      totalInquiries += i.count;
+      const row = perExpoMap[String(i._id)];
+      if (row) row.inquiries = i.count;
+    });
+
+    // Session popularity: bookmarks ke hisab se top 10
+    const topSessions = sessions
+      .map((s) => ({
+        title: s.title,
+        expo: perExpoMap[String(s.expo)]?.title || '',
+        room: s.room,
+        startTime: s.startTime,
+        bookmarks: bookmarkCount[String(s.expo) + '||' + s.title] || 0
+      }))
+      .sort((a, b) => b.bookmarks - a.bookmarks)
+      .slice(0, 10);
+
+    res.json({
+      totals: {
+        registrations: regs.length,
+        uniqueAttendees: uniqueAttendees.size,
+        bookmarks: totalBookmarks,
+        inquiries: totalInquiries
+      },
+      perExpo: Object.values(perExpoMap),
+      topSessions
+    });
+  } catch (err) {
+    res.status(500).json({ message: 'Server error' });
+  }
+});
 module.exports = router;

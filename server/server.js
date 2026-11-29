@@ -16,6 +16,8 @@ app.use('/api/exhibitor/booths', require('./routes/exhibitorBooths'));
 app.use('/api/attendee', require('./routes/attendee'));
 app.use('/api/messages', require('./routes/messages'));
 app.use('/api/feedback', require('./routes/feedback'));
+app.use('/api/support', require('./routes/support'));
+app.use('/api/neighbours', require('./routes/neighbours'));
 
 app.get('/', (req, res) => {
   res.send('EventSphere API is running');

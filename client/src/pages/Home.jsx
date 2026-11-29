@@ -9,6 +9,7 @@ export default function Home() {
   const [exhibitors, setExhibitors] = useState([]);
   const [feedback, setFeedback] = useState({ name: '', email: '', message: '' });
   const [fbSent, setFbSent] = useState('');
+  const [fbError, setFbError] = useState('');
 
   useEffect(() => {
     api.get('/attendee/exhibitors')
@@ -17,16 +18,17 @@ export default function Home() {
   }, []);
 
   async function handleFeedbackSubmit(e) {
-    e.preventDefault();
-    setFbSent('');
-    try {
-      await api.post('/feedback', feedback);
-      setFbSent('Thank you! Your feedback has been submitted to the EventSphere team.');
-      setFeedback({ name: '', email: '', message: '' });
-    } catch (err) {
-      setFbSent(err.response?.data?.message || 'Could not send feedback. Please try again.');
-    }
+  e.preventDefault();
+  setFbSent('');
+  setFbError('');
+  try {
+    await api.post('/feedback', feedback);
+    setFbSent('Thank you! Your feedback has been submitted to the EventSphere team.');
+    setFeedback({ name: '', email: '', message: '' });
+  } catch (err) {
+    setFbError(err.response?.data?.message || 'Could not send feedback. Please try again.');
   }
+}
 
   return (
     <>
@@ -182,6 +184,10 @@ export default function Home() {
               Send Feedback
             </button>
             {fbSent && <p className="success">{fbSent}</p>}
+            {fbSent && <p className="success">{fbSent}</p>}
+        
+ 
+             {fbError && <p className="error">{fbError}</p>}
           </form>
         </div>
       </section>

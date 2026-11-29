@@ -22,7 +22,9 @@ import ExpoDetails from './pages/ExpoDetails';
 import ExhibitorDirectory from './pages/ExhibitorDirectory';
 import MySchedule from './pages/MySchedule';
 import Messages from './pages/Messages';
-
+import Support from './pages/Support';
+import AdminSupport from './pages/admin/Support';
+import Neighbours from './pages/Neighbours';
 export default function App() {
   return (
     <>
@@ -33,12 +35,35 @@ export default function App() {
         <Route path="/expos" element={<Expos />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/messages" element={<Messages />} />
+        <Route
+  path="/messages"
+  element={
+    <ProtectedRoute roles={['attendee', 'exhibitor']}>
+      <Messages />
+    </ProtectedRoute>
+  }
+/>
         <Route
   path="/expos/:id/apply"
   element={
     <ProtectedRoute roles={['exhibitor']}>
       <ExhibitorApply />
+    </ProtectedRoute>
+  }
+/>
+<Route
+  path="/support"
+  element={
+    <ProtectedRoute roles={['exhibitor']}>
+      <Support />
+    </ProtectedRoute>
+  }
+/>
+<Route
+  path="/neighbours"
+  element={
+    <ProtectedRoute roles={['exhibitor']}>
+      <Neighbours />
     </ProtectedRoute>
   }
 />
@@ -56,6 +81,8 @@ export default function App() {
   <Route path="booths" element={<Booths />} />
   <Route path="schedule" element={<Schedule />} />
   <Route path="feedback" element={<AdminFeedback />} />
+    <Route path="support" element={<AdminSupport />} />  
+
   
 </Route>
 <Route
