@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
+import FloorPlan from '../components/FloorPlan';
+import Avatar from '../components/Avatar';
 
 function fmtDate(d) {
   return new Date(d).toLocaleDateString('en-GB', {
@@ -19,6 +21,12 @@ export default function ExpoDetails() {
   const [expo, setExpo] = useState(null);
   const [sessions, setSessions] = useState([]);
   const [exhibitors, setExhibitors] = useState([]);
+  const [booths, setBooths] = useState([]);
+
+  // Floor plan: kaun sa booth kis company ka hai
+  useEffect(() => {
+    api.get(`/expos/${id}/booths`).then((res) => setBooths(res.data)).catch(() => {});
+  }, [id]);
   const [isRegistered, setIsRegistered] = useState(false);
   const [bookmarks, setBookmarks] = useState([]);
   const [msg, setMsg] = useState('');
@@ -262,6 +270,14 @@ export default function ExpoDetails() {
 
       </div>
 
+      {/* Floor plan */}
+      <div style={{ marginBottom: '2.5rem' }}>
+        <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: '1.6rem', marginBottom: 0 }}>
+          Floor plan
+        </h2>
+        <FloorPlan booths={booths} mode="view" />
+      </div>
+
       {/* Participating Exhibitors Preview */}
       <div>
 
@@ -293,7 +309,10 @@ export default function ExpoDetails() {
 
                 <div className="exhibitor-preview-top">
 
-                  <strong>{ex.companyName}</strong>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <Avatar src={ex.logo} name={ex.companyName} variant="logo" size={36} />
+                    <strong>{ex.companyName}</strong>
+                  </span>
 
                   {(ex.assignedBooth?.code || ex.boothNumber) && (
                     <span className="booth-tag">

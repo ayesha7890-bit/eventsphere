@@ -152,6 +152,26 @@ export default function Dashboard() {
         )}
       </div>
 
+      <Section title="Booth traffic" caption={(analytics.totals.boothVisits || 0) + ' attendee interactions in total'} />
+      <div className="panel">
+        {(analytics.topBooths || []).length === 0 ? (
+          <p className="dash-empty">No booth interactions yet</p>
+        ) : (
+          <ol className="pop-list">
+            {analytics.topBooths.map((b, i) => (
+              <li key={i}>
+                <span className="pop-rank">{i + 1}</span>
+                <div className="pop-main">
+                  <div className="pop-title">{b.company}</div>
+                  <div className="sub-line">{b.booth ? 'Booth ' + b.booth + ' · ' : ''}{b.visitors} visitor(s)</div>
+                </div>
+                <span className="pop-count">{b.visits}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+
       <Section title="Per expo" caption="Attendance and exhibitor applications" />
       <div className="dash-grid-2">
         <div className="panel">

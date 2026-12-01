@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import api from '../../api/api';
+import api, { fileUrl } from '../../api/api';
+import Avatar from '../../components/Avatar';
 
 export default function Applications() {
   const [list, setList] = useState([]);
@@ -82,8 +83,18 @@ export default function Applications() {
             {list.map((r) => (
               <tr key={r._id}>
                 <td>
-                  {r.companyName}
-                  <div className="sub-line">{r.contactPerson}, {r.contactEmail}</div>
+                  <div className="company-cell">
+                    <Avatar src={r.companyLogo} name={r.companyName} variant="logo" size={38} />
+                    <div>
+                      {r.companyName}
+                      <div className="sub-line">{r.contactPerson}, {r.contactEmail}</div>
+                    </div>
+                  </div>
+                  {(r.documents || []).map((d, i) => (
+                    <div key={i} className="sub-line">
+                      <a href={fileUrl(d.url)} target="_blank" rel="noreferrer">{d.name}</a>
+                    </div>
+                  ))}
                 </td>
                 <td>{r.expo?.title}</td>
                 <td>{r.category}</td>

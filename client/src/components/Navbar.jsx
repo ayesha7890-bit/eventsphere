@@ -1,4 +1,7 @@
+import { useEffect, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
+import api from '../api/api';
+import Avatar from './Avatar';
 import { useAuth } from '../context/AuthContext';
 
 // Har role ko kaun se links nazar aayenge (doc ke hisaab se)
@@ -20,14 +23,16 @@ function getLinks(user) {
       { to: '/messages', label: 'Inquiries' },
       { to: '/profile', label: 'Profile' },
       { to: '/neighbours', label: 'Neighbours' },
-      { to: '/support', label: 'Support' }
+      { to: '/support', label: 'Support' },
+      { to: '/notifications', label: 'Notifications' }
     ];
   }
   // attendee
   return [
     ...common,
     { to: '/my-schedule', label: 'My Schedule' },
-    { to: '/messages', label: 'Messages' }
+    { to: '/messages', label: 'Messages' },
+    { to: '/notifications', label: 'Notifications' }
   ];
 }
 
@@ -35,6 +40,26 @@ export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const links = getLinks(user);
+  const [unread, setUnread] = useState(0);
+
+  // Naye notifications ka count har 30 second baad aur jab page unhe read kare
+  useEffect(() => {
+    if (!user || user.role === 'admin') return undefined;
+    let alive = true;
+    function load() {
+      api.get('/notifications/unread-count')
+        .then((res) => alive && setUnread(res.data.unread))
+        .catch(() => {});
+    }
+    load();
+    const timer = setInterval(load, 30000);
+    window.addEventListener('notifications-updated', load);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+      window.removeEventListener('notifications-updated', load);
+    };
+  }, [user]);
 
   function handleLogout() {
     logout();
@@ -60,6 +85,7 @@ export default function Navbar() {
               className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}
             >
               {l.label}
+              {l.to === '/notifications' && unread > 0 && <span className="nav-badge">{unread}</span>}
             </NavLink>
           ))}
         </div>
@@ -68,11 +94,11 @@ export default function Navbar() {
         <div className="nav-right">
           {user ? (
             <>
-              <div className="nav-user">
-                <span className="nav-avatar">{user.name?.charAt(0) || 'U'}</span>
+              <Link to="/account" className="nav-user" title="My account">
+                <Avatar src={user.avatar} name={user.name} size={28} />
                 <span className="nav-name">{user.name}</span>
                 <span className="nav-role">{user.role}</span>
-              </div>
+              </Link>
               <button className="btn nav-btn" onClick={handleLogout}>Logout</button>
             </>
           ) : (

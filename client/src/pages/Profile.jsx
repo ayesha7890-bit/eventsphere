@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import api from '../api/api';
+import api, { fileUrl } from '../api/api';
+import FileUpload from '../components/FileUpload';
 import { useAuth } from '../context/AuthContext';
 
 const categories = ['Software', 'Hardware', 'Food', 'Education', 'Fashion', 'Automotive', 'Healthcare', 'Other'];
@@ -124,6 +125,12 @@ export default function Profile() {
 
             <label htmlFor="companyLogo">Logo link (optional)</label>
             <input id="companyLogo" name="companyLogo" value={form.companyLogo} onChange={handleChange} placeholder="https://" />
+            <FileUpload
+              label="Or upload a logo"
+              accept="image/png,image/jpeg,image/webp"
+              hint="PNG, JPG or WEBP, up to 2 MB. Remember to save your profile after uploading."
+              onUploaded={(f) => setForm((prev) => ({ ...prev, companyLogo: f.url }))}
+            />
 
             <label htmlFor="companyDescription">About your company</label>
             <textarea id="companyDescription" name="companyDescription" rows="3" value={form.companyDescription} onChange={handleChange} required />
@@ -186,7 +193,7 @@ export default function Profile() {
           <aside className="pf-side">
             <div className="mono">
               {profile.companyLogo ? (
-                <img src={profile.companyLogo} alt={profile.companyName + ' logo'} />
+                <img src={fileUrl(profile.companyLogo)} alt={profile.companyName + ' logo'} />
               ) : (
                 profile.companyName.charAt(0).toUpperCase()
               )}

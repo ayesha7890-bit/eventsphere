@@ -10,6 +10,8 @@ import Profile from './pages/Profile';
 import MyRegistrations from './pages/MyRegistrations';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
+import Notifications from './pages/Notifications';
+import Account from './pages/Account';
 import AdminLayout from './pages/admin/AdminLayout';
 import Dashboard from './pages/admin/Dashboard';
 import ManageExpos from './pages/admin/ManageExpos';
@@ -106,6 +108,22 @@ export default function App() {
   element={
     <ProtectedRoute roles={['exhibitor']}>
       <MyRegistrations />
+    </ProtectedRoute>
+  }
+/>
+<Route
+  path="/notifications"
+  element={
+    <ProtectedRoute roles={['exhibitor', 'attendee']}>
+      <Notifications />
+    </ProtectedRoute>
+  }
+/>
+<Route
+  path="/account"
+  element={
+    <ProtectedRoute>
+      <Account />
     </ProtectedRoute>
   }
 />

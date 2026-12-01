@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Avatar from '../components/Avatar';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/api'; // Apni api file ka exact path check kar lein (e.g., '../api')
@@ -90,7 +91,10 @@ export default function Home() {
                       </span>
                     )}
                   </div>
-                  <h3>{ex.companyName}</h3>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 6 }}>
+                    <Avatar src={ex.logo} name={ex.companyName} variant="logo" size={44} />
+                    <h3 style={{ margin: 0 }}>{ex.companyName}</h3>
+                  </div>
                   <p className="desc">{ex.companyDescription || 'Showcasing latest products and solutions.'}</p>
                 </div>
                 <div className="meta" style={{ marginTop: 12 }}>🎪 {ex.expo?.title}</div>

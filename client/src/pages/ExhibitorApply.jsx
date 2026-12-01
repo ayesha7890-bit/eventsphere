@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
+import FileUpload from '../components/FileUpload';
 
 const categories = ['Software', 'Hardware', 'Food', 'Education', 'Fashion', 'Automotive', 'Healthcare', 'Other'];
 
@@ -26,6 +27,7 @@ export default function ExhibitorApply() {
     category: '',
     productsServices: '',
     website: '',
+    companyLogo: '',
     contactPerson: user.name,
     contactEmail: user.email,
     contactPhone: '',
@@ -33,6 +35,7 @@ export default function ExhibitorApply() {
     preferredBoothSize: 'medium',
     staffCount: ''
   });
+  const [documents, setDocuments] = useState([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
@@ -54,6 +57,7 @@ export default function ExhibitorApply() {
         category: p.category || '',
         productsServices: (p.productsServices || []).join(', '),
         website: p.website || '',
+        companyLogo: p.companyLogo || '',
         contactPerson: p.contactPerson || f.contactPerson,
         contactEmail: p.contactEmail || f.contactEmail,
         contactPhone: p.contactPhone || '',
@@ -125,6 +129,7 @@ export default function ExhibitorApply() {
       await api.post('/registrations', {
         ...form,
         expo: id,
+        documents,
         productsServices: productList(),
         staffCount: form.staffCount ? Number(form.staffCount) : undefined
       });
@@ -213,6 +218,31 @@ export default function ExhibitorApply() {
                 <input id="website" name="website" value={form.website} onChange={handleChange} placeholder="https://" />
               </div>
             </div>
+
+            <FileUpload
+              label="Company logo (optional)"
+              accept="image/png,image/jpeg,image/webp"
+              hint={form.companyLogo ? 'Logo added.' : 'PNG, JPG or WEBP, up to 2 MB.'}
+              onUploaded={(f) => setForm((prev) => ({ ...prev, companyLogo: f.url }))}
+            />
+
+            <FileUpload
+              label="Required documents (business registration, brochure)"
+              hint="PDF or image, up to 2 MB each. You can add more than one."
+              onUploaded={(f) => setDocuments((list) => [...list, { name: f.name, url: f.url }])}
+            />
+            {documents.length > 0 && (
+              <ul className="doc-list">
+                {documents.map((d, i) => (
+                  <li key={d.url}>
+                    <span>{d.name}</span>
+                    <button type="button" className="doc-remove" onClick={() => setDocuments((list) => list.filter((_, n) => n !== i))}>
+                      Remove
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
 
           {/* Step 2: Contact */}

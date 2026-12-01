@@ -1,6 +1,7 @@
 const express = require('express');
 const Expo = require('../models/expo');
 const Session = require('../models/Session');
+const Booth = require('../models/Booth');
 const { protect, allowRoles } = require('../middleware/auth');
 
 const router = express.Router();
@@ -45,14 +46,13 @@ router.post('/', protect, allowRoles('admin'), async (req, res) => {
     res.status(400).json({ message: err.message });
   }
 });
-// const Session = require('../models/Session');
-
-router.get('/:id/sessions', async (req, res) => {
+// Expo ke booths (floor plan ke liye), company ka naam ke saath. Koi bhi dekh sakta hai.
+router.get('/:id/booths', async (req, res) => {
   try {
-    const sessions = await Session.find({ expo: req.params.id }).sort({ startTime: 1 });
-    res.json(sessions);
+    const booths = await Booth.find({ expo: req.params.id }).populate('assignedTo', 'companyName').sort({ code: 1 });
+    res.json(booths);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(404).json({ message: 'Expo not found' });
   }
 });
 

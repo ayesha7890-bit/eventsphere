@@ -5,6 +5,8 @@ const Booth = require('../models/Booth');
 const Session = require('../models/Session');
 const User = require('../models/user');
 const Feedback = require('../models/Feedback');
+const BoothVisit = require('../models/BoothVisit');
+const notify = require('../utils/notify');
 const { protect, allowRoles } = require('../middleware/auth');
 const AttendeeRegistration = require('../models/AttendeeRegistration');
 const Message = require('../models/Message');
@@ -21,6 +23,12 @@ function pick(body, fields) {
     if (body[f] !== undefined) out[f] = body[f];
   });
   return out;
+}
+
+// Jin attendees ne ye session bookmark kiya hai unko notification bhejta hai
+async function notifyBookmarkers(expoId, title, payload) {
+  const regs = await AttendeeRegistration.find({ expo: expoId, bookmarkedSessions: title }).select('user');
+  await notify(regs.map((r) => r.user), payload);
 }
 
 // ================= EXPO =================
@@ -89,6 +97,15 @@ router.patch('/registrations/:id/status', async (req, res) => {
     reg.reviewedBy = req.user.id;
     reg.reviewedAt = new Date();
     await reg.save();
+
+    await notify(reg.user, {
+      type: 'application',
+      title: status === 'approved' ? 'Application approved' : 'Application rejected',
+      body: status === 'approved'
+        ? reg.companyName + ' was approved. You can now choose a booth.'
+        : reg.companyName + ' was rejected. Reason: ' + rejectionReason,
+      link: '/my-applications'
+    });
     res.json(reg);
   } catch (err) {
     res.status(400).json({ message: err.message });
@@ -171,6 +188,15 @@ router.patch('/registrations/:id/booth', async (req, res) => {
     }
     reg.assignedBooth = booth ? booth._id : undefined;
     await reg.save();
+
+    await notify(reg.user, {
+      type: 'booth',
+      title: booth ? 'Booth assigned' : 'Booth removed',
+      body: booth
+        ? 'Booth ' + booth.code + ' is now assigned to ' + reg.companyName + '.'
+        : 'The booth assigned to ' + reg.companyName + ' was removed by the organizer.',
+      link: '/my-applications'
+    });
     res.json(reg);
   } catch (err) {
     res.status(400).json({ message: err.message });
@@ -209,8 +235,26 @@ router.put('/sessions/:id', async (req, res) => {
     if (data.startTime && data.endTime && new Date(data.endTime) <= new Date(data.startTime)) {
       return res.status(400).json({ message: 'End time must be after start time' });
     }
+    const before = await Session.findById(req.params.id);
     const session = await Session.findByIdAndUpdate(req.params.id, data, { new: true, runValidators: true });
     if (!session) return res.status(404).json({ message: 'Session not found' });
+
+    // Bookmarks title se jude hain, to naam badle to bookmarks bhi naye naam par le aao
+    if (before && before.title !== session.title) {
+      await AttendeeRegistration.updateMany(
+        { expo: before.expo, bookmarkedSessions: before.title },
+        { $set: { 'bookmarkedSessions.$[e]': session.title } },
+        { arrayFilters: [{ e: before.title }] }
+      );
+    }
+    if (before) {
+      await notifyBookmarkers(before.expo, session.title, {
+        type: 'schedule',
+        title: 'Session updated',
+        body: '"' + session.title + '" was changed. Please check the latest time and room.',
+        link: '/expos/' + before.expo
+      });
+    }
     res.json(session);
   } catch (err) {
     res.status(400).json({ message: err.message });
@@ -221,6 +265,12 @@ router.delete('/sessions/:id', async (req, res) => {
   try {
     const session = await Session.findByIdAndDelete(req.params.id);
     if (!session) return res.status(404).json({ message: 'Session not found' });
+    await notifyBookmarkers(session.expo, session.title, {
+      type: 'schedule',
+      title: 'Session cancelled',
+      body: '"' + session.title + '" has been cancelled by the organizer.',
+      link: '/expos/' + session.expo
+    });
     res.json({ message: 'Session deleted' });
   } catch (err) {
     res.status(400).json({ message: err.message });
@@ -328,6 +378,19 @@ router.get('/analytics', async (req, res) => {
       if (row) row.inquiries = i.count;
     });
 
+    // Booth traffic: kis booth se attendees ne sab se zyada interact kiya
+    const topBooths = await BoothVisit.aggregate([
+      { $group: { _id: '$registration', visits: { $sum: '$count' }, visitors: { $sum: 1 } } },
+      { $sort: { visits: -1 } },
+      { $limit: 10 },
+      { $lookup: { from: ExhibitorRegistration.collection.name, localField: '_id', foreignField: '_id', as: 'reg' } },
+      { $unwind: '$reg' },
+      { $lookup: { from: Booth.collection.name, localField: 'reg.assignedBooth', foreignField: '_id', as: 'booth' } },
+      { $project: { _id: 0, company: '$reg.companyName', booth: { $arrayElemAt: ['$booth.code', 0] }, visits: 1, visitors: 1 } }
+    ]);
+    const visitTotals = await BoothVisit.aggregate([{ $group: { _id: null, n: { $sum: '$count' } } }]);
+    const boothVisits = visitTotals[0] ? visitTotals[0].n : 0;
+
     // Session popularity: bookmarks ke hisab se top 10
     const topSessions = sessions
       .map((s) => ({
@@ -345,10 +408,12 @@ router.get('/analytics', async (req, res) => {
         registrations: regs.length,
         uniqueAttendees: uniqueAttendees.size,
         bookmarks: totalBookmarks,
-        inquiries: totalInquiries
+        inquiries: totalInquiries,
+        boothVisits
       },
       perExpo: Object.values(perExpoMap),
-      topSessions
+      topSessions,
+      topBooths
     });
   } catch (err) {
     res.status(500).json({ message: 'Server error' });

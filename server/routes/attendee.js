@@ -3,6 +3,9 @@ const router = express.Router();
 const AttendeeRegistration = require('../models/AttendeeRegistration');
 const ExhibitorRegistration = require('../models/ExhibitorRegistration');
 const Expo = require('../models/expo');
+const BoothVisit = require('../models/BoothVisit');
+const ExhibitorProfile = require('../models/ExhibitorProfile');
+const mongoose = require('mongoose');
 const { protect, allowRoles } = require('../middleware/auth');
 
 // 1. Attendee kisi expo ke liye register kare
@@ -96,9 +99,41 @@ router.get('/exhibitors', async (req, res) => {
       .populate('assignedBooth', 'code')
       .select('-documents');
 
-    res.json(exhibitors);
+    // Logo: application mein na ho to exhibitor ki profile ka logo
+    const profiles = await ExhibitorProfile.find({ user: { $in: exhibitors.map((e) => e.user) } }).select('user companyLogo');
+    const logoByUser = {};
+    profiles.forEach((p) => {
+      logoByUser[String(p.user)] = p.companyLogo;
+    });
+    res.json(
+      exhibitors.map((e) => {
+        const item = e.toObject();
+        item.logo = item.companyLogo || logoByUser[String(item.user)] || '';
+        return item;
+      })
+    );
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });
+  }
+});
+
+// 5. Attendee ne kisi exhibitor ke booth se interact kiya (booth traffic ke liye)
+router.post('/booth-visit/:registrationId', protect, allowRoles('attendee'), async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.registrationId)) {
+      return res.status(404).json({ message: 'Exhibitor not found' });
+    }
+    const reg = await ExhibitorRegistration.findOne({ _id: req.params.registrationId, status: 'approved' }).select('expo');
+    if (!reg) return res.status(404).json({ message: 'Exhibitor not found' });
+
+    await BoothVisit.findOneAndUpdate(
+      { user: req.user.id, registration: reg._id },
+      { $inc: { count: 1 }, $set: { lastVisitAt: new Date(), expo: reg.expo } },
+      { upsert: true }
+    );
+    res.json({ message: 'Visit recorded' });
+  } catch (err) {
+    res.status(500).json({ message: 'Server error' });
   }
 });
 

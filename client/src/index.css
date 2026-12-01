@@ -1253,3 +1253,56 @@ h1, h2, h3, p, td, th, .msg-body, .dir-desc { overflow-wrap: anywhere; }
   .fp-cell { width: 70px; }
   .fp-cell.large { width: 90px; }
 }
+
+/* ================= NOTIFICATIONS, UPLOADS ================= */
+.nav-badge {
+  display: inline-block; margin-left: 6px; min-width: 18px; padding: 0 6px;
+  border-radius: 9px; background: var(--red); color: #fff;
+  font-size: .72rem; font-weight: 700; line-height: 18px; text-align: center;
+}
+.notif-list { display: grid; gap: 12px; margin-top: 22px; }
+.notif {
+  background: var(--surf); border: 1px solid var(--line);
+  border-left: 3px solid var(--line); border-radius: 12px; padding: 14px 18px;
+}
+.notif.unread { border-left-color: var(--red); background: var(--surf2); }
+.notif h4 { margin: 6px 0 2px; font-size: 1rem; }
+.notif p { margin: 0 0 6px; color: var(--muted); font-size: .9rem; }
+.notif a { font-size: .85rem; }
+.notif-top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.notif-time { color: var(--muted); font-size: .8rem; }
+.notif-tag { font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--pur-l); }
+.notif-reminder { color: var(--warn); }
+.notif-booth { color: var(--ok); }
+
+.upload { margin-top: 6px; }
+.upload input[type="file"] { padding: 8px 10px; }
+.doc-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.doc-list li {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  background: var(--surf2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: .88rem;
+}
+.doc-remove { background: none; border: 0; color: #FB7185; cursor: pointer; font: inherit; font-size: .82rem; }
+
+/* ================= AVATARS AND LOGOS ================= */
+.avatar {
+  --size: 40px;
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: var(--size); height: var(--size); overflow: hidden;
+  background: linear-gradient(135deg, var(--pur), var(--red)); color: #fff;
+  font-family: 'Playfair Display', Georgia, serif; font-weight: 700;
+  font-size: calc(var(--size) * .42); line-height: 1;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .12);
+}
+.avatar-round { border-radius: 50%; }
+.avatar-logo { border-radius: 12px; }
+.avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
+/* Logo ke peeche halka background, taake kaale ya transparent logo bhi saaf dikhein */
+.avatar-logo.has-img { background: #F6F5FB; }
+.avatar-logo.has-img img { object-fit: contain; padding: 12%; }
+
+a.nav-user { color: var(--text); text-decoration: none; }
+a.nav-user:hover { border-color: var(--pur-l); }
+.company-cell { display: flex; align-items: center; gap: 12px; }
+.account-head { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; margin-bottom: 8px; }
+.account-head > div { flex: 1; min-width: 220px; }

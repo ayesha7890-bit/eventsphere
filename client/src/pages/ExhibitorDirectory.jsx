@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
+import Avatar from '../components/Avatar';
 
 
 
@@ -124,7 +125,6 @@ export default function ExhibitorDirectory() {
         <div className="dir-grid">
           {exhibitors.map((ex, idx) => {
             const tags = cleanTags(ex.productsServices);
-            const initial = (ex.companyName || 'E').charAt(0).toUpperCase();
 
             return (
               <div
@@ -135,7 +135,7 @@ export default function ExhibitorDirectory() {
                 <div>
                   <div className="dir-card-head">
                     <div className="dir-brand">
-                      <div className="dir-avatar">{initial}</div>
+                      <Avatar src={ex.logo} name={ex.companyName} variant="logo" size={52} />
                       <div>
                         <h3 className="dir-company">{ex.companyName}</h3>
                         <span className="dir-cat">{ex.category}</span>
@@ -176,6 +176,8 @@ export default function ExhibitorDirectory() {
                       onClick={() => {
                         setFeedback('');
                         setActiveEx(ex);
+                        // Booth traffic ke liye ginti
+                        api.post('/attendee/booth-visit/' + ex._id).catch(() => {});
                       }}
                     >
                       Send Inquiry
