@@ -1,0 +1,28 @@
+/* ===== Footer (har page par) ===== */
+
+/* Page ka dhancha: navbar + content + footer. Chhote pages par footer neeche hi rehta hai */
+.app-shell { min-height: 100vh; display: flex; flex-direction: column; }
+.app-main { flex: 1 0 auto; }
+
+.site-footer {
+  flex-shrink: 0;
+  border-top: 1px solid var(--line);
+  padding: 2rem 0;
+  background: rgba(9, 9, 15, .7);
+}
+.site-footer-inner {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+}
+.site-footer-brand strong { font-family: 'Playfair Display', Georgia, serif; font-size: 1.2rem; }
+.site-footer-brand b { color: var(--red); }
+.site-footer-brand p { color: var(--muted); font-size: .85rem; margin: 4px 0 0; }
+
+.site-footer-links { display: flex; gap: 20px; flex-wrap: wrap; font-size: .88rem; }
+.site-footer-links a { color: var(--muted); transition: color .2s; }
+.site-footer-links a:hover { color: var(--text); }
+.site-footer-links a:focus-visible { outline: 2px solid var(--pur-l); outline-offset: 3px; border-radius: 4px; }
+
+@media (max-width: 640px) {
+  .site-footer { padding: 1.5rem 0; }
+  .site-footer-inner { flex-direction: column; align-items: flex-start; }
+}

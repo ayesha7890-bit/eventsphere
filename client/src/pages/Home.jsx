@@ -196,26 +196,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 6. FOOTER */}
-      <footer style={{ borderTop: '1px solid var(--line)', padding: '2rem 0', background: 'rgba(9, 9, 15, 0.7)' }}>
-        <div className="wrap" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
-          <div>
-            <strong style={{ fontFamily: 'Playfair Display, serif', fontSize: '1.2rem' }}>
-              Event<b style={{ color: 'var(--red)' }}>Sphere</b>
-            </strong>
-            <p style={{ color: 'var(--muted)', fontSize: '.85rem', margin: '4px 0 0' }}>
-              © {new Date().getFullYear()} EventSphere Management. All rights reserved.
-            </p>
-          </div>
-
-          <div style={{ display: 'flex', gap: 20, fontSize: '.88rem' }}>
-            <Link to="/expos">Expos</Link>
-            <Link to="/exhibitors">Exhibitors</Link>
-            {!user && <Link to="/login">Login</Link>}
-            {!user && <Link to="/register">Register</Link>}
-          </div>
-        </div>
-      </footer>
+      
+      
     </>
   );
 }

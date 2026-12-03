@@ -1,5 +1,6 @@
 import { Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
+import Footer from './components/Footer';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -27,124 +28,133 @@ import Messages from './pages/Messages';
 import Support from './pages/Support';
 import AdminSupport from './pages/admin/Support';
 import Neighbours from './pages/Neighbours';
+
 export default function App() {
   return (
-    <>
+    <div className="app-shell">
       <Navbar />
 
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/expos" element={<Expos />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route
-  path="/messages"
-  element={
-    <ProtectedRoute roles={['attendee', 'exhibitor']}>
-      <Messages />
-    </ProtectedRoute>
-  }
-/>
-        <Route
-  path="/expos/:id/apply"
-  element={
-    <ProtectedRoute roles={['exhibitor']}>
-      <ExhibitorApply />
-    </ProtectedRoute>
-  }
-/>
-<Route
-  path="/support"
-  element={
-    <ProtectedRoute roles={['exhibitor']}>
-      <Support />
-    </ProtectedRoute>
-  }
-/>
-<Route
-  path="/neighbours"
-  element={
-    <ProtectedRoute roles={['exhibitor']}>
-      <Neighbours />
-    </ProtectedRoute>
-  }
-/>
-<Route
-  path="/admin"
-  element={
-    <ProtectedRoute roles={['admin']}>
-      <AdminLayout />
-    </ProtectedRoute>
-  }
->
-  <Route index element={<Dashboard />} />
-  <Route path="expos" element={<ManageExpos />} />
-  <Route path="applications" element={<Applications />} />
-  <Route path="booths" element={<Booths />} />
-  <Route path="schedule" element={<Schedule />} />
-  <Route path="feedback" element={<AdminFeedback />} />
-    <Route path="support" element={<AdminSupport />} />  
+      <main className="app-main">
+        <Routes>
+          {/* Public */}
+          <Route path="/" element={<Home />} />
+          <Route path="/expos" element={<Expos />} />
+          <Route path="/expos/:id" element={<ExpoDetails />} />
+          <Route path="/exhibitors" element={<ExhibitorDirectory />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password/:token" element={<ResetPassword />} />
 
-  
-</Route>
-<Route
-  path="/profile"
-  element={
-    <ProtectedRoute roles={['exhibitor']}>
-      <Profile />
-    </ProtectedRoute>
-  }
-/>
-<Route
-  path="/expos/:expoId/booth"
-  element={
-    <ProtectedRoute roles={['exhibitor']}>
-      <ChooseBooth />
-    </ProtectedRoute>
-  }
-/>
-<Route
-  path="/my-applications"
-  element={
-    <ProtectedRoute roles={['exhibitor']}>
-      <MyRegistrations />
-    </ProtectedRoute>
-  }
-/>
-<Route
-  path="/notifications"
-  element={
-    <ProtectedRoute roles={['exhibitor', 'attendee']}>
-      <Notifications />
-    </ProtectedRoute>
-  }
-/>
-<Route
-  path="/account"
-  element={
-    <ProtectedRoute>
-      <Account />
-    </ProtectedRoute>
-  }
-/>
-<Route path="/forgot-password" element={<ForgotPassword />} />
-<Route path="/reset-password/:token" element={<ResetPassword />} />
+          {/* Har logged-in user */}
+          <Route
+            path="/account"
+            element={
+              <ProtectedRoute>
+                <Account />
+              </ProtectedRoute>
+            }
+          />
 
+          {/* Attendee + Exhibitor */}
+          <Route
+            path="/messages"
+            element={
+              <ProtectedRoute roles={['attendee', 'exhibitor']}>
+                <Messages />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/notifications"
+            element={
+              <ProtectedRoute roles={['exhibitor', 'attendee']}>
+                <Notifications />
+              </ProtectedRoute>
+            }
+          />
 
+          {/* Attendee */}
+          <Route
+            path="/my-schedule"
+            element={
+              <ProtectedRoute roles={['attendee']}>
+                <MySchedule />
+              </ProtectedRoute>
+            }
+          />
 
-<Route path="/expos/:id" element={<ExpoDetails />} />
-<Route path="/exhibitors" element={<ExhibitorDirectory />} />
-<Route
-  path="/my-schedule"
-  element={
-    <ProtectedRoute roles={['attendee']}>
-      <MySchedule />
-    </ProtectedRoute>
-  }
-/>
-          </Routes>
+          {/* Exhibitor */}
+          <Route
+            path="/expos/:id/apply"
+            element={
+              <ProtectedRoute roles={['exhibitor']}>
+                <ExhibitorApply />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/expos/:expoId/booth"
+            element={
+              <ProtectedRoute roles={['exhibitor']}>
+                <ChooseBooth />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/my-applications"
+            element={
+              <ProtectedRoute roles={['exhibitor']}>
+                <MyRegistrations />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute roles={['exhibitor']}>
+                <Profile />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/neighbours"
+            element={
+              <ProtectedRoute roles={['exhibitor']}>
+                <Neighbours />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/support"
+            element={
+              <ProtectedRoute roles={['exhibitor']}>
+                <Support />
+              </ProtectedRoute>
+            }
+          />
 
-    </>
+          {/* Admin panel */}
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute roles={['admin']}>
+                <AdminLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<Dashboard />} />
+            <Route path="expos" element={<ManageExpos />} />
+            <Route path="applications" element={<Applications />} />
+            <Route path="booths" element={<Booths />} />
+            <Route path="schedule" element={<Schedule />} />
+            <Route path="feedback" element={<AdminFeedback />} />
+            <Route path="support" element={<AdminSupport />} />
+          </Route>
+        </Routes>
+      </main>
 
+      <Footer />
+    </div>
   );
 }

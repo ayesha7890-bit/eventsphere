@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import api from '../api/api';
 
 const roles = [
@@ -11,6 +12,7 @@ export default function Register() {
   const [form, setForm] = useState({ name: '', email: '', password: '', phone: '', role: 'attendee' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const { login } = useAuth();
   const navigate = useNavigate();
 
   function handleChange(e) {
@@ -22,8 +24,18 @@ export default function Register() {
     setError('');
     setLoading(true);
     try {
-      await api.post('/auth/register', form);
-      navigate('/login');
+      const res = await api.post('/auth/register', form);
+      if (res.data.token && res.data.user) {
+        login(res.data.token, res.data.user);
+      } else {
+        // Agar backend token na bheje to foran auto-login call karega
+        const loginRes = await api.post('/auth/login', {
+          email: form.email,
+          password: form.password
+        });
+        login(loginRes.data.token, loginRes.data.user);
+      }
+      navigate('/');
     } catch (err) {
       setError(err.response?.data?.message || 'Something went wrong');
     } finally {
