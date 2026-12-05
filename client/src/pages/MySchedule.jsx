@@ -43,7 +43,7 @@ export default function MySchedule() {
             <div
               key={item._id}
               style={{
-                background: 'linear-gradient(160deg, #12121c 0%, #0b0b12 100%)',
+                background: 'linear-gradient(160deg, var(--surf) 0%, var(--bg) 100%)',
                 border: '1px solid var(--line)',
                 borderRadius: 14,
                 padding: '1.5rem'
@@ -68,8 +68,8 @@ export default function MySchedule() {
                 </Link>
               </div>
 
-              <div style={{ background: 'rgba(255,255,255,0.02)', padding: '14px', borderRadius: 10, border: '1px solid rgba(255,255,255,0.05)' }}>
-                <strong style={{ display: 'block', fontSize: '.82rem', color: '#facc15', marginBottom: 8 }}>
+              <div style={{ background: 'color-mix(in srgb, var(--text) 2%, transparent)', padding: '14px', borderRadius: 10, border: '1px solid color-mix(in srgb, var(--text) 5%, transparent)' }}>
+                <strong style={{ display: 'block', fontSize: '.82rem', color: 'var(--warn)', marginBottom: 8 }}>
                   ★ BOOKMARKED SESSIONS ({item.bookmarkedSessions?.length || 0})
                 </strong>
 

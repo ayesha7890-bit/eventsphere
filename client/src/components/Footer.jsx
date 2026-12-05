@@ -11,6 +11,7 @@ export default function Footer() {
       <div className="wrap site-footer-inner">
         <div className="site-footer-brand">
           <strong>
+            <img src="/logo-mark.png" alt="" width="28" height="25" />
             Event<b>Sphere</b>
           </strong>
           <p>© {new Date().getFullYear()} EventSphere Management. All rights reserved.</p>

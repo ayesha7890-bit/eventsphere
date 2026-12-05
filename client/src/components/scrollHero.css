@@ -1,0 +1,72 @@
+/* Scroll hero. The stage is a cinematic dark scene in both themes. */
+.sh { position: relative; height: 620vh; background: var(--h-space, #1d130d); }
+.sh-static { height: auto; }
+
+.sh-stage {
+  position: sticky; top: 62px; height: calc(100vh - 62px); height: calc(100svh - 62px);
+  overflow: hidden; isolation: isolate;
+  --h-space: #1c120c; --h-sea: #2a1c13; --h-sea2: #3d2a1d;
+  --h-land: #cfcac2; --h-coast: #efeae2; --h-border: #c9bde6; --h-prov: #e6e0f0;
+  --h-accent: #e6e0f0; --h-text: #f6f2ec; --h-glow: #b8a8e0; --h-grat: #e5e4e2;
+  color: var(--h-text);
+}
+:root[data-theme="dark"] .sh-stage {
+  --h-space: #09090f; --h-sea: #13121c; --h-sea2: #1f1c30;
+  --h-land: #34304f; --h-coast: #a78bfa; --h-border: #7c3aed; --h-prov: #a78bfa;
+  --h-accent: #c4b5fd; --h-text: #f1effa; --h-glow: #7c3aed; --h-grat: #a78bfa;
+}
+.sh-static .sh-stage { position: relative; top: 0; }
+
+.sh-stage canvas { position: absolute; inset: 0; display: block; }
+.sh-shade {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(to top, color-mix(in srgb, var(--h-space) 88%, transparent) 0%, transparent 42%),
+    linear-gradient(to bottom, color-mix(in srgb, var(--h-space) 55%, transparent) 0%, transparent 22%);
+}
+
+.sh-shade::after { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--h-space) 62%, transparent); opacity: var(--dim, 0); }
+.sh-cap, .sh-center { text-shadow: 0 2px 22px color-mix(in srgb, var(--h-space) 70%, transparent); }
+.sh-layer { position: absolute; inset: 0; display: flex; pointer-events: none; opacity: 0; visibility: hidden; will-change: opacity, transform; }
+.sh-layer.is-live .sh-cta, .sh-layer.is-live .sh-cta * { pointer-events: auto; }
+.sh-center { flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 20px; }
+.sh-cap { flex-direction: column; justify-content: flex-end; align-items: flex-start; padding: 0 clamp(20px, 6vw, 96px) clamp(48px, 11vh, 120px); max-width: 100%; }
+
+.sh-title {
+  font: 700 clamp(2.8rem, 11vw, 9rem)/1 'Playfair Display', Georgia, serif;
+  letter-spacing: -.01em; margin: 0; color: var(--h-text);
+}
+.sh-tag { margin: 18px 0 0; letter-spacing: .22em; text-transform: uppercase; font-size: clamp(.7rem, 1.6vw, .95rem); color: color-mix(in srgb, var(--h-text) 75%, transparent); }
+.sh-hint { position: absolute; bottom: 34px; font-size: .78rem; letter-spacing: .2em; text-transform: uppercase; color: color-mix(in srgb, var(--h-text) 60%, transparent); }
+.sh-hint::after { content: ''; display: block; width: 1px; height: 28px; margin: 10px auto 0; background: currentColor; opacity: .6; animation: sh-drop 1.8s ease-in-out infinite; }
+@keyframes sh-drop { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+
+.sh-logo { width: clamp(150px, 28vw, 280px); height: auto; filter: drop-shadow(0 10px 40px rgba(0, 0, 0, .35)); }
+.sh-wordmark { font: 600 clamp(1.5rem, 3.4vw, 2.2rem)/1 'Playfair Display', Georgia, serif; margin: 18px 0 0; letter-spacing: .02em; }
+.sh-wordmark b { color: var(--h-accent); }
+
+.sh-kicker { font-size: .78rem; letter-spacing: .22em; text-transform: uppercase; color: var(--h-accent); margin-bottom: 8px; }
+.sh-big { font: 700 clamp(2.2rem, 6.5vw, 5rem)/1.05 'Playfair Display', Georgia, serif; margin: 0; max-width: 16ch; }
+.sh-final .sh-big { max-width: 18ch; font-size: clamp(2rem, 5vw, 3.8rem); }
+.sh-sub { margin: 14px 0 0; max-width: 44ch; font-size: clamp(.95rem, 1.6vw, 1.1rem); color: color-mix(in srgb, var(--h-text) 78%, transparent); }
+.sh-cta { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 24px; }
+.sh-cta p { margin: 0; color: var(--h-text); }
+.sh-cta .btn { background: var(--h-accent); color: #2a1d14; }
+.sh-cta .btn:hover { background: #fff; }
+.sh-cta .btn.btn-red { background: transparent; color: var(--h-text); border: 1px solid color-mix(in srgb, var(--h-text) 55%, transparent); }
+
+.sh-skip {
+  position: absolute; top: 16px; right: clamp(16px, 4vw, 40px); z-index: 3; font-size: .8rem; letter-spacing: .08em;
+  color: color-mix(in srgb, var(--h-text) 80%, transparent); padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--h-text) 30%, transparent); border-radius: 6px;
+}
+.sh-skip:hover { color: var(--h-text); border-color: var(--h-text); }
+.sh-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: color-mix(in srgb, var(--h-text) 12%, transparent); }
+.sh-progress span { display: block; height: 100%; background: var(--h-accent); transform: scaleX(0); transform-origin: left; }
+
+@media (max-width: 720px) {
+  .sh { height: 520vh; }
+  .sh-cap { padding-bottom: 56px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sh-hint::after { animation: none; }
+}

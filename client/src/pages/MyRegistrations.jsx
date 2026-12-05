@@ -23,22 +23,22 @@ export default function MyRegistrations() {
     const s = (status || 'pending').toLowerCase();
     if (s === 'approved') {
       return {
-        color: '#4ade80',
-        background: 'rgba(74, 222, 128, 0.12)',
-        border: '1px solid rgba(74, 222, 128, 0.35)'
+        color: 'var(--ok)',
+        background: 'color-mix(in srgb, var(--ok) 12%, transparent)',
+        border: '1px solid color-mix(in srgb, var(--ok) 35%, transparent)'
       };
     }
     if (s === 'rejected') {
       return {
-        color: '#f87171',
-        background: 'rgba(248, 113, 113, 0.12)',
-        border: '1px solid rgba(248, 113, 113, 0.35)'
+        color: 'var(--red)',
+        background: 'color-mix(in srgb, var(--red) 12%, transparent)',
+        border: '1px solid color-mix(in srgb, var(--red) 35%, transparent)'
       };
     }
     return {
-      color: '#facc15',
-      background: 'rgba(250, 204, 21, 0.12)',
-      border: '1px solid rgba(250, 204, 21, 0.35)'
+      color: 'var(--warn)',
+      background: 'color-mix(in srgb, var(--warn) 12%, transparent)',
+      border: '1px solid color-mix(in srgb, var(--warn) 35%, transparent)'
     };
   }
 
@@ -98,7 +98,7 @@ export default function MyRegistrations() {
             textDecoration: 'none',
             fontWeight: 600,
             fontSize: '.9rem',
-            boxShadow: '0 4px 16px rgba(229, 9, 20, 0.25)'
+            boxShadow: '0 4px 16px color-mix(in srgb, var(--red) 25%, transparent)'
           }}
         >
           + Apply for New Expo
@@ -109,7 +109,7 @@ export default function MyRegistrations() {
       {applications.length === 0 ? (
         <div
           style={{
-            background: 'linear-gradient(145deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01))',
+            background: 'linear-gradient(145deg, color-mix(in srgb, var(--text) 3%, transparent), color-mix(in srgb, var(--text) 1%, transparent))',
             border: '1px solid var(--line)',
             borderRadius: 14,
             padding: '3.5rem 2rem',
@@ -140,11 +140,11 @@ export default function MyRegistrations() {
               <div
                 key={app._id}
                 style={{
-                  background: 'linear-gradient(160deg, #12121c 0%, #0b0b12 100%)',
+                  background: 'linear-gradient(160deg, var(--surf) 0%, var(--bg) 100%)',
                   border: '1px solid var(--line)',
                   borderRadius: 14,
                   padding: '1.5rem',
-                  boxShadow: '0 10px 30px rgba(0, 0, 0, 0.45)',
+                  boxShadow: '0 10px 30px color-mix(in srgb, var(--shadow-c) 27%, transparent)',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
@@ -161,7 +161,7 @@ export default function MyRegistrations() {
                       gap: 12,
                       marginBottom: '1.25rem',
                       paddingBottom: '1rem',
-                      borderBottom: '1px solid rgba(255,255,255,0.06)'
+                      borderBottom: '1px solid color-mix(in srgb, var(--text) 6%, transparent)'
                     }}
                   >
                     <div>
@@ -205,10 +205,10 @@ export default function MyRegistrations() {
                       display: 'grid',
                       gridTemplateColumns: '1fr 1fr',
                       gap: '12px',
-                      background: 'rgba(255, 255, 255, 0.02)',
+                      background: 'color-mix(in srgb, var(--text) 2%, transparent)',
                       padding: '14px',
                       borderRadius: 10,
-                      border: '1px solid rgba(255, 255, 255, 0.04)',
+                      border: '1px solid color-mix(in srgb, var(--text) 4%, transparent)',
                       marginBottom: '1.25rem'
                     }}
                   >
@@ -244,7 +244,7 @@ export default function MyRegistrations() {
                         Assigned Booth
                       </span>
                       {app.assignedBooth ? (
-                        <strong style={{ fontSize: '.95rem', color: '#4ade80' }}>
+                        <strong style={{ fontSize: '.95rem', color: 'var(--ok)' }}>
                           {app.assignedBooth.code}
                         </strong>
                       ) : (
@@ -283,7 +283,7 @@ export default function MyRegistrations() {
                       color: 'var(--muted)',
                       padding: '8px',
                       borderRadius: 8,
-                      background: 'rgba(255,255,255,0.02)'
+                      background: 'color-mix(in srgb, var(--text) 2%, transparent)'
                     }}
                   >
                     {app.status?.toLowerCase() === 'rejected'

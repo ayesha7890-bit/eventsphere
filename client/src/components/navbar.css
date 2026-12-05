@@ -1,7 +1,7 @@
 /* ===== Navbar (saaf aur chhota) ===== */
 .tn {
   position: sticky; top: 0; z-index: 100;
-  background: rgba(9, 9, 15, .88);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
 }
@@ -11,16 +11,17 @@
   display: flex; align-items: center; gap: 6px; flex-shrink: 0;
   font: 700 1.45rem 'Playfair Display', Georgia, serif; color: var(--text); letter-spacing: .5px;
 }
-.tn-brand b { color: var(--red); }
-.tn-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 10px var(--red); }
+.tn-brand b { color: var(--pur); }
+.tn-logo { height: 30px; width: auto; display: block; }
+.tn-brand { display: inline-flex; align-items: center; gap: 9px; }
 
 .tn-links { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; }
 .tn-link {
   color: var(--muted); font-size: .92rem; padding: 8px 14px; border-radius: 8px;
   white-space: nowrap; transition: background .2s, color .2s;
 }
-.tn-link:hover { color: var(--text); background: rgba(255, 255, 255, .05); }
-.tn-link.active { color: var(--text); font-weight: 600; background: rgba(124, 58, 237, .18); }
+.tn-link:hover { color: var(--text); background: color-mix(in srgb, var(--text) 5%, transparent); }
+.tn-link.active { color: var(--text); font-weight: 600; background: color-mix(in srgb, var(--pur) 18%, transparent); }
 
 .tn-right { display: flex; align-items: center; gap: 10px; margin-left: auto; flex-shrink: 0; }
 
@@ -30,7 +31,7 @@
   color: var(--text); background: transparent; border: 1px solid var(--line); cursor: pointer;
   transition: border-color .2s, background .2s;
 }
-.tn-icon:hover, .tn-burger:hover { border-color: var(--pur-l); background: rgba(255, 255, 255, .04); }
+.tn-icon:hover, .tn-burger:hover { border-color: var(--pur-l); background: color-mix(in srgb, var(--text) 4%, transparent); }
 .tn-badge {
   position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px;
   border-radius: 99px; background: var(--red); color: #fff; font-size: .68rem; font-weight: 700;
@@ -42,7 +43,7 @@
 .tn-user-wrap { position: relative; }
 .tn-user {
   display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border-radius: 99px;
-  background: rgba(255, 255, 255, .04); border: 1px solid var(--line); color: var(--text);
+  background: color-mix(in srgb, var(--text) 4%, transparent); border: 1px solid var(--line); color: var(--text);
   cursor: pointer; font: inherit; font-size: .88rem; transition: border-color .2s;
 }
 .tn-user:hover, .tn-user[aria-expanded='true'] { border-color: var(--pur-l); }
@@ -52,13 +53,13 @@
 .tn-menu {
   position: absolute; right: 0; top: calc(100% + 10px); width: 250px; padding: 8px;
   background: var(--surf); border: 1px solid var(--line); border-radius: 14px;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, .55);
+  box-shadow: 0 18px 40px color-mix(in srgb, var(--shadow-c) 33%, transparent);
 }
 .tn-menu-head { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; padding: 10px 12px 12px; }
 .tn-menu-head strong { overflow-wrap: anywhere; }
 .tn-role {
   font-size: .68rem; text-transform: uppercase; letter-spacing: .6px; padding: 2px 8px;
-  border-radius: 99px; background: rgba(124, 58, 237, .2); color: var(--pur-l); width: fit-content;
+  border-radius: 99px; background: color-mix(in srgb, var(--pur) 20%, transparent); color: var(--pur-l); width: fit-content;
 }
 .tn-label { padding: 12px 12px 4px; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 .tn-sep { height: 1px; background: var(--line); margin: 8px 0; }
@@ -67,9 +68,9 @@
   display: flex; align-items: center; width: 100%; padding: 10px 12px; border-radius: 8px;
   color: var(--text); font: inherit; font-size: .92rem; background: none; border: 0; cursor: pointer; text-align: left;
 }
-.tn-item:hover { background: rgba(255, 255, 255, .06); }
-.tn-item.active { background: rgba(124, 58, 237, .18); font-weight: 600; }
-.tn-logout { color: #fb7185; }
+.tn-item:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
+.tn-item.active { background: color-mix(in srgb, var(--pur) 18%, transparent); font-weight: 600; }
+.tn-logout { color: var(--red-l); }
 
 .tn-guest { display: flex; align-items: center; gap: 8px; }
 .tn-login { color: var(--text); font-size: .92rem; padding: 8px 14px; }
@@ -81,7 +82,7 @@
 .tn-drawer {
   position: absolute; top: 100%; left: 0; right: 0; padding: 10px 0 16px;
   background: var(--surf); border-bottom: 1px solid var(--line);
-  max-height: calc(100vh - 62px); overflow-y: auto; box-shadow: 0 18px 30px rgba(0, 0, 0, .5);
+  max-height: calc(100vh - 62px); overflow-y: auto; box-shadow: 0 18px 30px color-mix(in srgb, var(--shadow-c) 30%, transparent);
 }
 .tn-drawer-user { display: flex; align-items: center; gap: 12px; padding: 8px 12px 14px; }
 .tn-drawer-user div { display: flex; flex-direction: column; gap: 4px; }

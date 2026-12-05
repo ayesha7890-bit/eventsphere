@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/api'; // Apni api file ka exact path check kar lein (e.g., '../api')
 import Expos from './Expos';
+import ScrollHero from '../components/ScrollHero';
 
 export default function Home() {
   const { user } = useAuth();
@@ -33,38 +34,25 @@ export default function Home() {
 
   return (
     <>
-      {/* 1. AAPKA ORIGINAL HERO SECTION */}
-      <header className="hero">
-        <div className="wrap">
-          <div className="gradient-bar"></div>
-
-          <h1>The expo, run beautifully.</h1>
-          <p style={{ color: 'var(--muted)', maxWidth: 480, fontSize: '1.05rem' }}>
-            Organizers, exhibitors and visitors in one place. Reserve a booth,
-            shape the schedule and meet the right people.
-          </p>
-
-          {user ? (
-            <div style={{ display: 'flex', gap: 14, alignItems: 'center', marginTop: 24, flexWrap: 'wrap' }}>
-              <p style={{ color: 'var(--pur-l)', margin: 0 }}>Welcome, {user.name}.</p>
-              {user.role === 'attendee' && (
-                <Link to="/my-schedule" className="btn">My Schedule</Link>
-              )}
-              {user.role === 'exhibitor' && (
-                <Link to="/my-applications" className="btn">My Applications</Link>
-              )}
-            </div>
-          ) : (
-            <div style={{ display: 'flex', gap: 12, marginTop: 24 }}>
-              <Link to="/register" className="btn btn-red">Get started</Link>
-              <Link to="/login" className="btn">Login</Link>
-            </div>
-          )}
-        </div>
-      </header>
+      {/* 1. Scroll hero: world, Pakistan, Karachi, Lahore, Balochistan */}
+      <ScrollHero>
+        {user ? (
+          <>
+            <p>Welcome, {user.name}.</p>
+            {user.role === 'attendee' && <Link to="/my-schedule" className="btn">My Schedule</Link>}
+            {user.role === 'exhibitor' && <Link to="/my-applications" className="btn">My Applications</Link>}
+            {user.role === 'admin' && <Link to="/admin" className="btn">Admin Panel</Link>}
+          </>
+        ) : (
+          <>
+            <Link to="/register" className="btn">Get started</Link>
+            <Link to="/login" className="btn btn-red">Login</Link>
+          </>
+        )}
+      </ScrollHero>
 
       {/* 2. AAPKA ORIGINAL EXPOS COMPONENT */}
-      <Expos />
+      <div id="expos"><Expos /></div>
 
       {/* 3. FEATURED EXHIBITORS SECTION */}
       {exhibitors.length > 0 && (
@@ -149,7 +137,7 @@ export default function Home() {
             gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))',
             gap: 32,
             alignItems: 'center',
-            boxShadow: '0 0 60px rgba(124, 58, 237, 0.12)'
+            boxShadow: '0 0 60px color-mix(in srgb, var(--pur) 12%, transparent)'
           }}
         >
           <div>

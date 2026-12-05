@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import api from '../api/api';
 import Avatar from './Avatar';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import './navbar.css';
 
 // Har role ke liye: main = upar bar mein, tools = user menu mein (mobile par drawer mein)
@@ -60,6 +61,7 @@ function Icon({ children }) {
 
 export default function Navbar() {
   const { user, logout } = useAuth();
+  const { theme, toggle: toggleTheme } = useTheme();
   const navigate = useNavigate();
   const { main, toolsTitle, tools } = getMenu(user);
   const [unread, setUnread] = useState(0);
@@ -117,7 +119,7 @@ export default function Navbar() {
     <nav className="tn" aria-label="Main navigation" ref={boxRef}>
       <div className="wrap tn-inner">
         <Link to="/" className="tn-brand" onClick={close}>
-          <span className="tn-dot" />
+          <img className="tn-logo" src="/logo-mark.png" alt="" width="32" height="29" />
           Event<b>Sphere</b>
         </Link>
 
@@ -131,6 +133,24 @@ export default function Navbar() {
         </div>
 
         <div className="tn-right">
+          <button
+            type="button"
+            className="tn-icon"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to the light theme' : 'Switch to the dark theme'}
+            title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
+          >
+            {theme === 'dark' ? (
+              <Icon>
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+              </Icon>
+            ) : (
+              <Icon>
+                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+              </Icon>
+            )}
+          </button>
           {user && user.role !== 'admin' && (
             <Link
               to="/notifications"

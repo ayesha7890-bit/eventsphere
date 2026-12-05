@@ -87,7 +87,7 @@ export default function Dashboard() {
   const segments = [
     ['Pending', registrations.pending, 'var(--warn)'],
     ['Approved', registrations.approved, 'var(--ok)'],
-    ['Rejected', registrations.rejected, '#FB7185']
+    ['Rejected', registrations.rejected, 'var(--red-l)']
   ];
   const maxBookmarks = Math.max(1, ...analytics.topSessions.map((s) => s.bookmarks));
 

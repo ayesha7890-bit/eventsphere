@@ -8,13 +8,15 @@
   flex-shrink: 0;
   border-top: 1px solid var(--line);
   padding: 2rem 0;
-  background: rgba(9, 9, 15, .7);
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
 }
 .site-footer-inner {
   display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
 }
 .site-footer-brand strong { font-family: 'Playfair Display', Georgia, serif; font-size: 1.2rem; }
-.site-footer-brand b { color: var(--red); }
+.site-footer-brand b { color: var(--pur); }
+.site-footer-brand strong { display: inline-flex; align-items: center; gap: 8px; }
+.site-footer-brand img { height: 26px; width: auto; }
 .site-footer-brand p { color: var(--muted); font-size: .85rem; margin: 4px 0 0; }
 
 .site-footer-links { display: flex; gap: 20px; flex-wrap: wrap; font-size: .88rem; }
