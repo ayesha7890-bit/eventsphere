@@ -9,7 +9,7 @@ const roles = [
 ];
 
 export default function Register() {
-  const [form, setForm] = useState({ name: '', email: '', password: '', phone: '', role: 'attendee' });
+  const [form, setForm] = useState({ name: '', email: '', password: '', phone: '', role: 'attendee', acceptedTerms: false });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
@@ -97,7 +97,21 @@ export default function Register() {
             </div>
           </div>
 
-          {error && <p className="error">{error}</p>}
+          <label className="consent" htmlFor="terms">
+            <input
+              id="terms"
+              type="checkbox"
+              checked={form.acceptedTerms}
+              onChange={(e) => setForm({ ...form, acceptedTerms: e.target.checked })}
+              required
+            />
+            <span>
+              I have read and accept the <Link to="/privacy" target="_blank">Privacy Policy</Link> and{' '}
+              <Link to="/terms" target="_blank">Terms and Conditions</Link>.
+            </span>
+          </label>
+
+          {error && <p className="error" role="alert">{error}</p>}
 
           <button className="btn btn-red" style={{ width: '100%', marginTop: 20 }} disabled={loading}>
             {loading ? 'Creating...' : 'Create account'}

@@ -1,4 +1,5 @@
 const express = require('express');
+const { sendMail } = require('../utils/mailer');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
@@ -10,13 +11,16 @@ const router = express.Router();
 // Register
 router.post('/register', async (req, res) => {
   try {
-    const { name, email, password, role, phone } = req.body;
+    const { name, email, password, role, phone, acceptedTerms } = req.body;
 
     if (!name || !email || !password) {
       return res.status(400).json({ message: 'Name, email and password are required' });
     }
     if (password.length < 6) {
       return res.status(400).json({ message: 'Password must be at least 6 characters' });
+    }
+    if (acceptedTerms !== true) {
+      return res.status(400).json({ message: 'Please accept the Privacy Policy and Terms to create an account' });
     }
 
     const cleanEmail = email.toLowerCase().trim();
@@ -34,7 +38,9 @@ router.post('/register', async (req, res) => {
       email: cleanEmail,
       password: hashed,
       role: userRole,
-      phone
+      phone,
+      consentAt: new Date(),
+      consentVersion: '2026-12'
     });
 
     res.status(201).json({
@@ -98,12 +104,15 @@ router.post('/forgot-password', async (req, res) => {
     user.resetTokenExpire = new Date(Date.now() + 15 * 60 * 1000);
     await user.save();
 
-    // Email service nahi hai, to link sirf development mein seedha response mein aata hai.
-    // Production mein ye link email (nodemailer) se bhejna hoga.
-    if (process.env.NODE_ENV !== 'production') {
-      const base = process.env.CLIENT_URL || 'http://localhost:5173';
-      reply.resetLink = base + '/reset-password/' + token;
-    }
+    // Email bhejte hain agar SMTP set hai. Warna development mein link seedha response mein aata hai.
+    const base = (process.env.CLIENT_URL || 'http://localhost:5173').split(',')[0].trim();
+    const link = base + '/reset-password/' + token;
+    const sent = await sendMail({
+      to: user.email,
+      subject: 'Reset your EventSphere password',
+      text: 'Hello ' + user.name + ',\n\nUse this link to set a new password. It works for 15 minutes:\n' + link + '\n\nIf you did not ask for this, you can ignore this email.'
+    });
+    if (!sent && process.env.NODE_ENV !== 'production') reply.resetLink = link;
     res.json(reply);
   } catch (err) {
     res.status(500).json({ message: 'Server error' });

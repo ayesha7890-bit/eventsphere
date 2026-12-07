@@ -19,6 +19,18 @@
   --glow1: rgba(230, 224, 240, .95);
   --glow2: rgba(111, 78, 55, .07);
   --glow3: rgba(230, 224, 240, .8);
+  --glass: rgba(255, 255, 255, .46);
+  --glass-strong: rgba(255, 255, 255, .74);
+  --glass-bar: rgba(242, 239, 246, .66);
+  --glass-border: rgba(255, 255, 255, .72);
+  --glass-hi: rgba(255, 255, 255, .65);
+  --glass-shadow: 0 10px 34px rgba(42, 29, 20, .10);
+  --blur: 16px;
+  --blobs:
+    radial-gradient(520px 420px at 10% 16%, rgba(230, 224, 240, .95), transparent 70%),
+    radial-gradient(560px 460px at 90% 34%, rgba(111, 78, 55, .20), transparent 70%),
+    radial-gradient(640px 520px at 28% 94%, rgba(111, 78, 55, .15), transparent 70%),
+    radial-gradient(480px 400px at 96% 96%, rgba(230, 224, 240, .9), transparent 70%);
   --shadow-c: #2A1D14;
 }
 
@@ -41,6 +53,16 @@
   --glow1: rgba(124, 58, 237, .34);
   --glow2: rgba(124, 58, 237, .16);
   --glow3: rgba(225, 29, 72, .16);
+  --glass: rgba(27, 25, 40, .52);
+  --glass-strong: rgba(19, 18, 28, .82);
+  --glass-bar: rgba(9, 9, 15, .62);
+  --glass-border: rgba(255, 255, 255, .10);
+  --glass-hi: rgba(255, 255, 255, .07);
+  --glass-shadow: 0 10px 34px rgba(0, 0, 0, .45);
+  --blobs:
+    radial-gradient(520px 420px at 12% 20%, rgba(124, 58, 237, .26), transparent 70%),
+    radial-gradient(560px 460px at 88% 40%, rgba(225, 29, 72, .13), transparent 70%),
+    radial-gradient(640px 520px at 30% 96%, rgba(124, 58, 237, .20), transparent 70%);
   --shadow: 0 10px 30px color-mix(in srgb, var(--shadow-c) 27%, transparent);
 }
 
@@ -1333,3 +1355,107 @@ a.nav-user:hover { border-color: var(--pur-l); }
 .company-cell { display: flex; align-items: center; gap: 12px; }
 .account-head { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; margin-bottom: 8px; }
 .account-head > div { flex: 1; min-width: 220px; }
+
+
+/* ===================== Glass surfaces ===================== */
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--blobs);
+}
+.card, .expo-card, .expo-hero-card, .session-card, .exhibitor-preview-card, .expo-chip,
+.pick-bar, .notif, .msg-card, .sup-ticket, .dir-card, .dir-empty, .modal-card {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(1.4);
+  backdrop-filter: blur(var(--blur)) saturate(1.4);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-hi);
+}
+.panel, .tablebox, .admin-side, .tn-menu, .tn-drawer {
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(1.4);
+  backdrop-filter: blur(var(--blur)) saturate(1.4);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-hi);
+}
+.tn, .nav, .site-footer {
+  background: var(--glass-bar);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(1.5);
+  backdrop-filter: blur(var(--blur)) saturate(1.5);
+}
+.expo-card, .expo-card:nth-child(n) { border-color: var(--glass-border); border-width: 1px; }
+@supports not (backdrop-filter: blur(1px)) {
+  .card, .expo-card, .expo-hero-card, .session-card, .exhibitor-preview-card, .dir-card, .msg-card { background: var(--surf); }
+  .tn, .nav, .site-footer { background: var(--bg); }
+}
+
+/* ===================== Card motion ===================== */
+.expo-card, .dir-card, .exhibitor-preview-card {
+  transition: transform .3s cubic-bezier(.2, .8, .2, 1), box-shadow .3s ease, border-color .3s ease;
+}
+.expo-card.is-link { cursor: pointer; }
+.expo-card:hover, .dir-card:hover, .exhibitor-preview-card:hover {
+  transform: translateY(-8px);
+  border-color: color-mix(in srgb, var(--pur) 45%, var(--glass-border));
+  box-shadow: 0 26px 50px color-mix(in srgb, var(--shadow-c) 24%, transparent), inset 0 1px 0 var(--glass-hi);
+}
+.expo-card .btn { transition: transform .2s ease, background .2s ease; }
+.expo-card:hover .btn { transform: translateX(2px); }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .expo-card, .dir-card, .exhibitor-preview-card, .session-card {
+      animation: card-rise linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 38%;
+    }
+  }
+}
+@keyframes card-rise {
+  from { opacity: 0; transform: translateY(30px) scale(.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Card to detail page: the clicked card grows into the detail banner, the title travels with it */
+::view-transition-group(expo-hero), ::view-transition-group(expo-title) { animation-duration: .65s; animation-timing-function: cubic-bezier(.22, .9, .25, 1); }
+::view-transition-old(expo-hero), ::view-transition-new(expo-hero) { height: 100%; width: 100%; object-fit: cover; object-position: left top; }
+::view-transition-old(expo-title) { animation: none; opacity: 0; }
+::view-transition-new(expo-title) { animation: none; opacity: 1; height: 100%; width: 100%; object-fit: contain; object-position: left center; }
+::view-transition-old(root) { animation-duration: .3s; }
+::view-transition-new(root) { animation-duration: .5s; }
+
+/* After the banner has landed, the rest of the detail page rises in */
+@media (prefers-reduced-motion: no-preference) {
+  .expo-hero-desc, .expo-hero-meta, .expo-hero-card .btn, .expo-registered-badge, .expo-section {
+    animation: detail-rise .6s cubic-bezier(.2, .8, .2, 1) .35s backwards;
+  }
+  .expo-section { animation-delay: .5s; }
+}
+@keyframes detail-rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .expo-card:hover, .dir-card:hover, .exhibitor-preview-card:hover { transform: none; }
+}
+
+/* small inline icons used in cards */
+.ico { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; margin-right: 6px; }
+.expo-card-link { color: inherit; text-decoration: none; }
+.expo-card-link:hover { color: var(--pur); }
+
+
+/* ===================== Accessibility ===================== */
+.skip-link {
+  position: absolute; left: 12px; top: -60px; z-index: 1000; padding: 10px 16px; border-radius: 8px;
+  background: var(--pur); color: #fff; font-weight: 600; text-decoration: none; transition: top .15s;
+}
+.skip-link:focus { top: 12px; }
+:focus-visible { outline: 2px solid var(--pur-l); outline-offset: 2px; }
+.app-main:focus { outline: none; }
+
+/* ===================== Legal pages and consent ===================== */
+.legal { max-width: 760px; padding: 2.5rem 20px 4rem; }
+.legal h1 { font-size: 2.2rem; margin-bottom: 4px; }
+.legal h2 { font-size: 1.25rem; margin: 28px 0 8px; }
+.legal p, .legal li { color: var(--muted); line-height: 1.7; }
+.legal ul { padding-left: 1.2rem; }
+.legal-date { font-size: .9rem; }
+.consent { display: flex; gap: 10px; align-items: flex-start; margin-top: 18px; font-size: .9rem; color: var(--muted); font-weight: 400; }
+.consent input { width: auto; margin: 4px 0 0; flex: none; }

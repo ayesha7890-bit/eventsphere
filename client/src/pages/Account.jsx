@@ -3,9 +3,14 @@ import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
 import Avatar from '../components/Avatar';
 import FileUpload from '../components/FileUpload';
+import { useNavigate, Link } from 'react-router-dom';
 
 export default function Account() {
-  const { user, updateUser } = useAuth();
+  const { user, updateUser, logout } = useAuth();
+  const navigate = useNavigate();
+  const [delPassword, setDelPassword] = useState('');
+  const [privMsg, setPrivMsg] = useState('');
+  const [privError, setPrivError] = useState('');
   const [form, setForm] = useState({ name: user.name || '', phone: '', avatar: user.avatar || '' });
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState('');
@@ -34,6 +39,37 @@ export default function Account() {
       setError(err.response?.data?.message || 'Could not save');
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function downloadData() {
+    setPrivError('');
+    setPrivMsg('');
+    try {
+      const res = await api.get('/account/export', { responseType: 'blob' });
+      const url = URL.createObjectURL(res.data);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'eventsphere-my-data.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      setPrivMsg('Your data was downloaded.');
+    } catch (err) {
+      setPrivError('Could not download your data');
+    }
+  }
+
+  async function deleteAccount(e) {
+    e.preventDefault();
+    setPrivError('');
+    setPrivMsg('');
+    if (!window.confirm('Delete your account and all data linked to it? This cannot be undone.')) return;
+    try {
+      await api.delete('/account/me', { data: { password: delPassword } });
+      logout();
+      navigate('/');
+    } catch (err) {
+      setPrivError(err.response?.data?.message || 'Could not delete the account');
     }
   }
 
@@ -79,6 +115,24 @@ export default function Account() {
           {saving ? 'Saving...' : 'Save changes'}
         </button>
       </form>
+
+      <section className="card" style={{ marginTop: 20 }} aria-labelledby="privacy-h">
+        <h3 id="privacy-h" style={{ marginTop: 0 }}>Your data</h3>
+        <p style={{ color: 'var(--muted)' }}>
+          You control your information. Read the <Link to="/privacy">Privacy Policy</Link>.
+        </p>
+        <button type="button" className="btn" onClick={downloadData}>Download my data</button>
+
+        {user.role !== 'admin' && (
+          <form onSubmit={deleteAccount} style={{ marginTop: 24 }}>
+            <label htmlFor="del-pass">Delete my account (enter your password)</label>
+            <input id="del-pass" type="password" value={delPassword} onChange={(e) => setDelPassword(e.target.value)} required />
+            <button type="submit" className="btn btn-red" style={{ marginTop: 12 }}>Delete my account</button>
+          </form>
+        )}
+        {privError && <p className="error" role="alert">{privError}</p>}
+        {privMsg && <p className="success" role="status">{privMsg}</p>}
+      </section>
     </div>
   );
 }

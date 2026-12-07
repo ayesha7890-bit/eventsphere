@@ -1,9 +1,10 @@
-const express = require('express');
+const express = require ('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const path = require('path');
+const { requestLogger, errorHandler } = require('./middleware/logger');
 require('dotenv').config();
 
 // Zaroori settings na hon to server shuru hi na ho.
@@ -25,6 +26,7 @@ app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173,http://127.0.0.1:5173').split(',');
 app.use(cors({ origin: allowedOrigins }));
 app.use(express.json({ limit: '1mb' }));
+app.use(requestLogger);
 
 // Rate limits: brute force aur spam se bachao
 const tooMany = { message: 'Too many requests. Please try again later.' };
@@ -59,10 +61,20 @@ app.use('/api/neighbours', require('./routes/neighbours'));
 app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/uploads', require('./routes/uploads'));
 app.use('/api/account', require('./routes/account'));
+app.use('/api/events', require('./routes/events'));
+
+// For monitoring (uptime checkers can call this)
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', uptime: Math.round(process.uptime()), database: mongoose.connection.readyState === 1 ? 'connected' : 'not connected', liveConnections: require('./utils/realtime').connectionCount() });
+});
 
 app.get('/', (req, res) => {
   res.send('EventSphere API is running');
 });
+
+app.use(errorHandler);
+
+process.on('unhandledRejection', (reason) => console.error('Unhandled rejection:', reason));
 
 mongoose
   .connect(process.env.MONGO_URI)

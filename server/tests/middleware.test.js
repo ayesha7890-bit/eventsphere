@@ -1,4 +1,4 @@
-// Chalane ke liye: cd server && npm test
+
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const jwt = require('jsonwebtoken');
@@ -6,7 +6,6 @@ const jwt = require('jsonwebtoken');
 process.env.JWT_SECRET = 'test_secret';
 const { protect, allowRoles } = require('../middleware/auth');
 
-// Fake req/res bana kar middleware chalata hai
 function run(middleware, req) {
   return new Promise((resolve) => {
     const res = {

@@ -28,13 +28,15 @@ import Messages from './pages/Messages';
 import Support from './pages/Support';
 import AdminSupport from './pages/admin/Support';
 import Neighbours from './pages/Neighbours';
+import { Privacy, Terms } from './pages/Legal';
 
 export default function App() {
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main">Skip to content</a>
       <Navbar />
 
-      <main className="app-main">
+      <main className="app-main" id="main" tabIndex={-1}>
         <Routes>
           {/* Public */}
           <Route path="/" element={<Home />} />
@@ -45,6 +47,8 @@ export default function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password/:token" element={<ResetPassword />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/terms" element={<Terms />} />
 
           {/* Har logged-in user */}
           <Route

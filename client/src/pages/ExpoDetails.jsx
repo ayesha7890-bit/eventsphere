@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useLocation } from 'react-router-dom';
+import { CalendarIcon, PinIcon } from '../components/Icons';
 import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
 import FloorPlan from '../components/FloorPlan';
@@ -18,7 +19,9 @@ export default function ExpoDetails() {
   const { id } = useParams();
   const { user } = useAuth();
 
-  const [expo, setExpo] = useState(null);
+  // The list page passes the expo along, so the banner renders at once and the card can morph into it.
+  const location = useLocation();
+  const [expo, setExpo] = useState(location.state?.expo ?? null);
   const [sessions, setSessions] = useState([]);
   const [exhibitors, setExhibitors] = useState([]);
   const [booths, setBooths] = useState([]);
@@ -30,7 +33,7 @@ export default function ExpoDetails() {
   const [isRegistered, setIsRegistered] = useState(false);
   const [bookmarks, setBookmarks] = useState([]);
   const [msg, setMsg] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!location.state?.expo);
 
   useEffect(() => {
     async function loadData() {
@@ -68,6 +71,8 @@ export default function ExpoDetails() {
     }
 
     loadData();
+    window.addEventListener('live-notification', loadData); // schedule or booth changed: refresh
+    return () => window.removeEventListener('live-notification', loadData);
   }, [id, user]);
 
   async function handleRegister() {
@@ -130,7 +135,7 @@ export default function ExpoDetails() {
       {msg && <div className="expo-alert">{msg}</div>}
 
       {/* Hero Banner Card */}
-      <div className="expo-hero-card">
+      <div className="expo-hero-card" data-vt-ready style={{ viewTransitionName: 'expo-hero' }}>
 
         <div className="expo-hero-info">
 
@@ -140,7 +145,7 @@ export default function ExpoDetails() {
             </span>
           )}
 
-          <h1 className="expo-hero-title">
+          <h1 className="expo-hero-title" style={{ viewTransitionName: 'expo-title' }}>
             {expo.title}
           </h1>
 
@@ -149,8 +154,8 @@ export default function ExpoDetails() {
           </p>
 
           <div className="expo-hero-meta">
-            <span>📍 {expo.location}</span>
-            <span>📅 {dateDisplay}</span>
+            <span><PinIcon />{expo.location}</span>
+            <span><CalendarIcon />{dateDisplay}</span>
           </div>
 
         </div>

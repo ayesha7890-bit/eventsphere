@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
 
-// Check karta hai ke user login hai (token sahi hai)
+
 function protect(req, res, next) {
   const header = req.headers.authorization;
   if (!header || !header.startsWith('Bearer ')) {
@@ -15,7 +15,7 @@ function protect(req, res, next) {
   }
 }
 
-// Sirf in roles ko ijazat deta hai
+
 function allowRoles(...roles) {
   return (req, res, next) => {
     if (!roles.includes(req.user.role)) {

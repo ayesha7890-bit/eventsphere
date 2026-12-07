@@ -4,6 +4,7 @@ import api from '../api/api';
 import Avatar from './Avatar';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { connectLive } from '../utils/live';
 import './navbar.css';
 
 // Har role ke liye: main = upar bar mein, tools = user menu mein (mobile par drawer mein)
@@ -86,6 +87,17 @@ export default function Navbar() {
       window.removeEventListener('notifications-updated', load);
     };
   }, [user]);
+
+  // Live updates: server push se notification foran aati hai (polling backup ke taur par chalti rehti hai)
+  useEffect(() => {
+    if (!user) return undefined;
+    return connectLive((name) => {
+      if (name === 'notification') {
+        window.dispatchEvent(new Event('live-notification'));
+        window.dispatchEvent(new Event('notifications-updated'));
+      }
+    });
+  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Bahar click ya Escape dabane par menu band
   useEffect(() => {

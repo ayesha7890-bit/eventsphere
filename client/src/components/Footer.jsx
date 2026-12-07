@@ -20,6 +20,8 @@ export default function Footer() {
         <nav className="site-footer-links" aria-label="Footer navigation">
           <Link to="/expos">Expos</Link>
           <Link to="/exhibitors">Exhibitors</Link>
+          <Link to="/privacy">Privacy</Link>
+          <Link to="/terms">Terms</Link>
           {user ? (
             <Link to="/account">My account</Link>
           ) : (

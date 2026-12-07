@@ -5,6 +5,7 @@ const path = require('path');
 const fs = require('fs');
 const rateLimit = require('express-rate-limit');
 const { protect } = require('../middleware/auth');
+const cloud = require('../utils/cloudinary');
 
 const router = express.Router();
 
@@ -19,7 +20,8 @@ const ALLOWED = {
   'application/pdf': '.pdf'
 };
 
-const storage = multer.diskStorage({
+// With Cloudinary set up the file stays in memory and goes straight to the cloud. Otherwise it is saved in /uploads.
+const storage = cloud.enabled() ? multer.memoryStorage() : multer.diskStorage({
   destination: uploadDir,
   filename: (req, file, cb) => cb(null, crypto.randomBytes(16).toString('hex') + ALLOWED[file.mimetype])
 });
@@ -50,6 +52,15 @@ router.post('/', protect, uploadLimiter, (req, res) => {
       return res.status(400).json({ message });
     }
     if (!req.file) return res.status(400).json({ message: 'No file received' });
+    if (cloud.enabled()) {
+      cloud.uploadBuffer(req.file.buffer, req.file.mimetype)
+        .then((url) => res.status(201).json({ url, name: req.file.originalname }))
+        .catch((e) => {
+          console.error('Cloud upload failed:', e.message);
+          res.status(502).json({ message: 'Could not store the file. Please try again.' });
+        });
+      return;
+    }
     res.status(201).json({ url: '/uploads/' + req.file.filename, name: req.file.originalname });
   });
 });

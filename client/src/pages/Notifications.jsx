@@ -43,9 +43,11 @@ export default function Notifications() {
 
     load();
     const timer = setInterval(load, 30000);
+    window.addEventListener('live-notification', load);
     return () => {
       alive = false;
       clearInterval(timer);
+      window.removeEventListener('live-notification', load);
     };
   }, []);
 

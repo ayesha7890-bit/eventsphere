@@ -1,4 +1,6 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { CalendarIcon, PinIcon } from '../components/Icons';
+import { goWithTransition } from '../utils/viewTransition';
 import { useAuth } from '../context/AuthContext';
 import { useEffect, useState } from 'react';
 import api from '../api/api';
@@ -11,8 +13,20 @@ function formatDate(d) {
   });
 }
 
+// Open an expo: the clicked card (and its title) grow into the detail banner.
+function openExpo(ev, navigate, expo) {
+  if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button > 0) return; // let the browser handle new tab clicks
+  ev.preventDefault();
+  const card = ev.currentTarget.closest('.expo-card');
+  goWithTransition(navigate, '/expos/' + expo._id, { state: { expo } }, [
+    [card, 'expo-hero'],
+    [card && card.querySelector('.expo-card-title'), 'expo-title'],
+  ]);
+}
+
 export default function Expos() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [expos, setExpos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -39,25 +53,36 @@ export default function Expos() {
 
       <div className="expo-grid">
         {expos.map((e) => (
-          <article className="expo-card" key={e._id}>
+          <article
+            className="expo-card is-link"
+            key={e._id}
+            onClick={(ev) => {
+              if (ev.target.closest('a,button')) return;
+              openExpo(ev, navigate, e);
+            }}
+          >
             <div>
               <div className="expo-card-top">
                 <span className="expo-card-theme">{e.theme || 'General'}</span>
                 <span className={'badge badge-' + e.status}>{e.status}</span>
               </div>
 
-              <h3 className="expo-card-title">{e.title}</h3>
+              <h3 className="expo-card-title">
+                <Link to={'/expos/' + e._id} onClick={(ev) => openExpo(ev, navigate, e)} className="expo-card-link">
+                  {e.title}
+                </Link>
+              </h3>
 
               <div className="expo-card-info">
-                <span>📅 {formatDate(e.startDate)} — {formatDate(e.endDate)}</span>
-                <span>📍 {e.location}</span>
+                <span><CalendarIcon />{formatDate(e.startDate)} to {formatDate(e.endDate)}</span>
+                <span><PinIcon />{e.location}</span>
               </div>
 
               <p className="expo-card-desc">{e.description}</p>
             </div>
 
             <div className="expo-card-actions">
-              <Link to={'/expos/' + e._id} className="btn">
+              <Link to={'/expos/' + e._id} onClick={(ev) => openExpo(ev, navigate, e)} className="btn">
                 Explore & Schedule
               </Link>
 

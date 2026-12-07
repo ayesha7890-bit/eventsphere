@@ -8,6 +8,8 @@ const userSchema = new mongoose.Schema(
     role: { type: String, enum: ['admin', 'exhibitor', 'attendee'], default: 'attendee' },
     phone: String,
     avatar: String,
+    consentAt: Date, // when the user accepted the Privacy Policy and Terms
+    consentVersion: String,
     resetToken: String,
     resetTokenExpire: Date
   },
