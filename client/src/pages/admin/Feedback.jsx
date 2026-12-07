@@ -8,7 +8,7 @@ export default function Feedback() {
   function load() {
     api.get('/admin/feedback')
       .then((res) => setList(res.data))
-      .catch((err) => setError(err.response?.data?.message || 'Feedback load nahi hua'));
+      .catch((err) => setError(err.response?.data?.message || 'feedback are not available'));
   }
 
   useEffect(() => {

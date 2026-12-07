@@ -44,11 +44,11 @@ export default function Messages() {
       {loading ? (
         <div className="dir-empty">Loading messages...</div>
       ) : list.length === 0 ? (
-        <div className="dir-empty">Abhi tak koi message ya inquiry nahi hai.</div>
+        <div className="dir-empty">No messages available.</div>
       ) : (
         <div className="msg-list">
           {list.map((m) => {
-            // Exhibitor ke liye: ye message maine bheja hai ya mujhe aaya hai?
+            
             const sentByMe = String(m.sender?._id || m.sender) === String(user?.id);
             return (
               <div className="msg-card" key={m._id}>

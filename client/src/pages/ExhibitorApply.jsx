@@ -75,7 +75,6 @@ export default function ExhibitorApply() {
     return form.productsServices.split(',').map((s) => s.trim()).filter(Boolean);
   }
 
-  // Sirf maujooda step ki zaroori fields check karta hai
   function currentStepValid() {
     const fields = formRef.current.querySelectorAll(
       '.apply-sec.on input, .apply-sec.on select, .apply-sec.on textarea'
@@ -101,7 +100,6 @@ export default function ExhibitorApply() {
     setStep(step - 1);
   }
 
-  // Upar ke numbers par click
   function goTo(n) {
     setError('');
     if (n < step) {

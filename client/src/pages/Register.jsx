@@ -28,7 +28,6 @@ export default function Register() {
       if (res.data.token && res.data.user) {
         login(res.data.token, res.data.user);
       } else {
-        // Agar backend token na bheje to foran auto-login call karega
         const loginRes = await api.post('/auth/login', {
           email: form.email,
           password: form.password

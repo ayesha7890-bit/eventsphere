@@ -29,7 +29,6 @@ export default function Notifications() {
         if (!alive) return;
         setItems(res.data.items);
         setError('');
-        // Page khulte hi sab read mark ho jati hain. Is baar ki "new" nishani abhi dikhti rahegi.
         if (res.data.items.some((n) => n.type !== 'reminder' && !n.read)) {
           await api.patch('/notifications/read-all');
           window.dispatchEvent(new Event('notifications-updated'));

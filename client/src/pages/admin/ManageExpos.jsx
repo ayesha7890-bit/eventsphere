@@ -60,7 +60,7 @@ export default function ManageExpos() {
       description: expo.description,
       theme: expo.theme || '',
       location: expo.location,
-      startDate: expo.startDate.slice(0, 10), // date input ko YYYY-MM-DD chahiye
+      startDate: expo.startDate.slice(0, 10), 
       endDate: expo.endDate.slice(0, 10),
       status: expo.status
     });

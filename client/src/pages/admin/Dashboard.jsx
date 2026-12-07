@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import api from '../../api/api';
 
-const REFRESH_MS = 10000; // har 10 second baad data dobara aayega
+const REFRESH_MS = 10000; 
 
 function Kpi({ label, value, hint, accent, meter, small }) {
   return (
@@ -52,7 +52,7 @@ export default function Dashboard() {
     let alive = true;
 
     async function load() {
-      if (document.hidden) return; // tab chhupa ho to request na bhejo
+      if (document.hidden) return; 
       try {
         const [reports, analytics] = await Promise.all([
           api.get('/admin/reports'),
@@ -69,7 +69,7 @@ export default function Dashboard() {
 
     load();
     const timer = setInterval(load, REFRESH_MS);
-    document.addEventListener('visibilitychange', load); // tab wapas khule to foran refresh
+    document.addEventListener('visibilitychange', load); 
 
     return () => {
       alive = false;

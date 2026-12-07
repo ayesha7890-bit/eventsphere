@@ -117,7 +117,7 @@ export default function MyRegistrations() {
           }}
         >
           <p style={{ color: 'var(--muted)', fontSize: '1.05rem', marginBottom: '1.25rem' }}>
-            Aap ne abhi tak kisi expo ke liye apply nahi kiya.
+            You have not applied for any expos yet. Browse upcoming expos and submit your exhibitor application to showcase your company.
           </p>
           <Link to="/expos" className="btn" style={{ padding: '10px 22px', borderRadius: 8 }}>
             Explore Upcoming Expos

@@ -27,7 +27,6 @@ export default function AdminLayout() {
           </NavLink>
         ))}
       </aside>
-      {/* Yahan child page (Dashboard, Expos...) dikhta hai */}
       <main className="admin-main">
         <Outlet />
       </main>

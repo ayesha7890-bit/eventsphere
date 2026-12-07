@@ -119,7 +119,7 @@ export default function ExhibitorDirectory() {
         <div className="dir-empty">Searching exhibitors...</div>
       ) : exhibitors.length === 0 ? (
         <div className="dir-empty">
-          Koi exhibitor nahi mila. Doosra keyword ya category try karein.
+          No exhibitors found. Try a different keyword or category.
         </div>
       ) : (
         <div className="dir-grid">

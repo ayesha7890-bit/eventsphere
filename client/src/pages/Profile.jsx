@@ -11,7 +11,6 @@ const emptyForm = {
   contactPhone: '', address: ''
 };
 
-// Brackets aur quotes hata kar saaf list banata hai
 function cleanList(items) {
   const text = Array.isArray(items) ? items.join(',') : items || '';
   return text

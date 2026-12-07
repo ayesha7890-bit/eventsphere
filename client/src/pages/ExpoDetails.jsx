@@ -191,7 +191,7 @@ export default function ExpoDetails() {
 
         {scheduleList.length === 0 ? (
           <div className="expo-empty-box">
-            Organizer ne abhi is expo ka schedule publish nahi kiya.
+            Organizer has not published a schedule for this expo yet.
           </div>
         ) : (
           <div className="session-list">

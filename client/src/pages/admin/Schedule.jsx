@@ -3,7 +3,6 @@ import api from '../../api/api';
 
 const empty = { title: '', speaker: '', room: '', description: '', startTime: '', endTime: '' };
 
-// ISO date ko datetime-local input ke format mein badalta hai
 function toInput(iso) {
   const d = new Date(iso);
   d.setMinutes(d.getMinutes() - d.getTimezoneOffset());

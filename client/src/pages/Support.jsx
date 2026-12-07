@@ -3,7 +3,7 @@ import api from '../api/api';
 import SupportThread from '../components/SupportThread';
 import './support.css';
 
-const REFRESH_MS = 10000; // chat har 10 second baad khud update hoti hai
+const REFRESH_MS = 10000; 
 
 export default function Support() {
   const [tickets, setTickets] = useState([]);
@@ -18,7 +18,6 @@ export default function Support() {
       const res = await api.get('/support/my');
       setTickets(res.data);
     } catch {
-      /* poll fail ho to chup raho, purana data dikhta rahe */
     } finally {
       setLoading(false);
     }

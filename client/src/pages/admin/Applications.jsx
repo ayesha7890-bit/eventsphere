@@ -18,7 +18,6 @@ export default function Applications() {
 
   useEffect(() => {
     load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filter]);
 
   async function setStatus(reg, status) {
@@ -46,7 +45,6 @@ export default function Applications() {
     }
   }
 
-  // Is exhibitor ke expo ke wohi booth jo khali hon (ya isi ko mile hon)
   function boothOptions(reg) {
     return booths.filter(
       (b) => b.expo === reg.expo?._id && (!b.assignedTo || b.assignedTo._id === reg._id)

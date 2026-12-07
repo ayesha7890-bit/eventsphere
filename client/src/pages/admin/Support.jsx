@@ -19,7 +19,7 @@ export default function AdminSupport() {
         const res = await api.get('/support' + (status ? '?status=' + status : ''));
         if (alive) setTickets(res.data);
       } catch (err) {
-        if (alive) setError(err.response?.data?.message || 'Requests load nahi hue');
+        if (alive) setError(err.response?.data?.message || 'Requests  are not available');
       }
     }
     load();
@@ -62,7 +62,6 @@ export default function AdminSupport() {
     }
   }
 
-  // Wo open tickets jin ka aakhri message exhibitor ka hai (admin ka jawab baaki)
   const waiting = tickets.filter(
     (t) => t.status === 'open' && t.messages[t.messages.length - 1]?.from === 'user'
   ).length;
