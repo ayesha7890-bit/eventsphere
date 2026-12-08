@@ -18,6 +18,7 @@ require('dotenv').config();
 const PORT = process.env.PORT || 5000;
 
 const app = express();
+app.set('trust proxy', 1);
 
 // Security headers. Uploaded logos dusre port (5173) se dikhte hain, isliye cross-origin allowed.
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
